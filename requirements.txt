@@ -1,0 +1,21 @@
+# Market data providers & core data processing
+akshare
+efinance
+baostock
+pytdx
+tushare
+yfinance
+pandas
+numpy
+requests
+tenacity
+
+# Sidecar HTTP service & scheduling
+fastapi
+uvicorn[standard]
+pydantic-settings
+apscheduler
+
+# Testing
+pytest
+httpx
