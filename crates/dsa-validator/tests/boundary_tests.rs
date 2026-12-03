@@ -253,8 +253,9 @@ fn domain_models_classify_sufficiency_metrics_and_quality_report() {
     assert_eq!(valid_metric.as_value(), Some(&dec("10.25")));
 
     let incomplete: WindowMetric<Decimal> = WindowMetric::Incomplete {
-        required: 20,
-        actual: 8,
+        expected_days: 20,
+        actual_days: 8,
+        reason: "insufficient history".to_owned(),
     };
     assert!(!incomplete.is_valid());
     assert_eq!(incomplete.into_value(), None);

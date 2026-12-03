@@ -107,6 +107,15 @@ pub enum ValidationIssue {
     #[error("stale quote detected: {stale_seconds}s old")]
     StaleQuote { stale_seconds: i64 },
 
+    /// Optional numeric metric violated physical or statistical bounds and was reset to `None`.
+    #[error("out-of-bounds field '{field}': value {value} outside [{min}, {max}]")]
+    OutOfBoundsField {
+        field: String,
+        value: Decimal,
+        min: Decimal,
+        max: Decimal,
+    },
+
     /// Date string could not be parsed into a valid calendar date.
     #[error("invalid date format: '{raw}'")]
     InvalidDateFormat { raw: String },
@@ -125,7 +134,8 @@ impl ValidationIssue {
             Self::DuplicateDate { .. }
             | Self::SuspectedUnadjustedGap { .. }
             | Self::ImpliedPriceOutOfRange { .. }
-            | Self::StaleQuote { .. } => IssueSeverity::Warning,
+            | Self::StaleQuote { .. }
+            | Self::OutOfBoundsField { .. } => IssueSeverity::Warning,
             Self::UnitMismatch { .. }
             | Self::NonPositivePrice { .. }
             | Self::OhlcEnvelopeInversion { .. }

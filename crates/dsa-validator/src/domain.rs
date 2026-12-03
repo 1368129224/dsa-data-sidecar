@@ -108,8 +108,12 @@ impl BarSufficiency {
 pub enum WindowMetric<T> {
     /// Sufficient valid observations were present to compute an exact value.
     Valid(T),
-    /// Window had fewer valid observations than required.
-    Incomplete { required: usize, actual: usize },
+    /// Window had fewer valid observations than required or lagged behind the latest active bar.
+    Incomplete {
+        expected_days: usize,
+        actual_days: usize,
+        reason: String,
+    },
     /// Metric cannot be computed (e.g., missing upstream field or zero denominator).
     Unavailable { reason: String },
 }
@@ -147,7 +151,15 @@ impl<T> WindowMetric<T> {
     {
         match self {
             Self::Valid(v) => WindowMetric::Valid(f(v)),
-            Self::Incomplete { required, actual } => WindowMetric::Incomplete { required, actual },
+            Self::Incomplete {
+                expected_days,
+                actual_days,
+                reason,
+            } => WindowMetric::Incomplete {
+                expected_days,
+                actual_days,
+                reason,
+            },
             Self::Unavailable { reason } => WindowMetric::Unavailable { reason },
         }
     }

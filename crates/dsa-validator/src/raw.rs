@@ -393,6 +393,14 @@ pub struct RawDailyBarsData {
     pub bars: Vec<RawDailyBar>,
 }
 
+/// Single daily capital flow observation (nullable `main_net_inflow`, never zero-filled).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RawDailyCapitalFlow {
+    pub date: String,
+    #[serde(default = "default_none", deserialize_with = "deserialize_opt_decimal")]
+    pub main_net_inflow: Option<Decimal>,
+}
+
 /// Capital flow payload matching `CapitalFlowData`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RawCapitalFlowData {
@@ -400,6 +408,8 @@ pub struct RawCapitalFlowData {
     pub status: Option<String>,
     #[serde(default)]
     pub stock_flow: BTreeMap<String, serde_json::Value>,
+    #[serde(default)]
+    pub daily_flows: Vec<RawDailyCapitalFlow>,
     #[serde(default)]
     pub sector_rankings: BTreeMap<String, serde_json::Value>,
     #[serde(default)]
