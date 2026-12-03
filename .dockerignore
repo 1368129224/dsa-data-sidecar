@@ -1,0 +1,29 @@
+# Git & CI metadata
+.git
+.gitignore
+.github
+
+# Local virtual environments & Python caches
+.venv
+venv
+__pycache__
+**/__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Local secrets & runtime artifacts (mounted or injected at runtime)
+.env
+.env.*
+!.env.example
+.backup
+logs
+
+# Editor / OS clutter
+.vscode
+.idea
+.DS_Store
+*.swp
+*.swo

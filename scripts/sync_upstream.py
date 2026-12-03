@@ -28,6 +28,7 @@ import argparse
 import ast
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import errno
 import logging
 import os
 from pathlib import Path
@@ -197,9 +198,21 @@ def read_local_commit(repo_root: Path) -> Optional[str]:
 
 def write_local_commit_atomic(repo_root: Path, commit_sha: str) -> None:
     commit_file = repo_root / ".upstream_commit"
+    content = f"{commit_sha.strip()}\n"
     tmp_file = repo_root / f".upstream_commit.tmp.{os.getpid()}.{time.time_ns()}"
-    tmp_file.write_text(f"{commit_sha.strip()}\n", encoding="utf-8")
-    os.replace(tmp_file, commit_file)
+    tmp_file.write_text(content, encoding="utf-8")
+    try:
+        os.replace(tmp_file, commit_file)
+    except OSError as exc:
+        if exc.errno not in (errno.EBUSY, errno.EXDEV):
+            tmp_file.unlink(missing_ok=True)
+            raise
+        # Single-file Docker bind mounts cannot be replaced via rename; update in-place safely
+        tmp_file.unlink(missing_ok=True)
+        with open(commit_file, "w", encoding="utf-8") as fh:
+            fh.write(content)
+            fh.flush()
+            os.fsync(fh.fileno())
 
 
 def sparse_clone_data_provider(repo_url: str, clone_dir: Path) -> tuple[Path, str]:
@@ -386,6 +399,32 @@ def prune_old_backups(backup_root: Path, keep: int = MAX_BACKUPS) -> list[Path]:
     return removed
 
 
+def _sync_directory_in_place(src_dir: Path, dst_dir: Path) -> None:
+    """Replace contents inside a bind-mounted directory without renaming the mountpoint."""
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    src_names = {p.name for p in src_dir.iterdir()}
+
+    # Remove stale entries (excluding __pycache__ which may be regenerated)
+    for existing in list(dst_dir.iterdir()):
+        if existing.name not in src_names:
+            if existing.is_dir():
+                shutil.rmtree(existing)
+            else:
+                existing.unlink()
+
+    # Copy/replace updated entries atomically per-file inside the mountpoint
+    for item in src_dir.iterdir():
+        dest_item = dst_dir / item.name
+        if item.is_dir():
+            if dest_item.exists():
+                shutil.rmtree(dest_item)
+            shutil.copytree(item, dest_item)
+        else:
+            tmp_item = dst_dir / f".{item.name}.tmp.{os.getpid()}.{time.time_ns()}"
+            shutil.copy2(item, tmp_item)
+            os.replace(tmp_item, dest_item)
+
+
 def atomic_replace_data_provider(
     staged_dp: Path,
     repo_root: Path,
@@ -393,7 +432,12 @@ def atomic_replace_data_provider(
     *,
     max_backups: int = MAX_BACKUPS,
 ) -> Path:
-    """Back up ``./data_provider`` to ``.backup/<old_sha>`` and atomically swap in ``staged_dp``."""
+    """Back up ``./data_provider`` to ``.backup/<old_sha>`` and atomically swap in ``staged_dp``.
+
+    Uses same-filesystem ``os.rename`` by default, and transparently falls back
+    to an in-place mountpoint sync (with full backup rollback on failure) when
+    ``./data_provider`` is a Docker bind mount that returns ``EBUSY``/``EXDEV``.
+    """
     target_dp = repo_root / "data_provider"
     backup_root = repo_root / ".backup"
     backup_root.mkdir(parents=True, exist_ok=True)
@@ -403,7 +447,7 @@ def atomic_replace_data_provider(
     if backup_dir.exists():
         backup_dir = backup_root / f"{backup_label}_{int(time.time())}_{time.time_ns() % 100000}"
 
-    # Stage a same-filesystem sibling copy so os.replace/os.rename never crosses mount boundaries
+    # Stage a same-filesystem sibling copy so os.rename never crosses mount boundaries
     sibling_new = repo_root / f".data_provider.new.{os.getpid()}.{time.time_ns()}"
     shutil.copytree(staged_dp, sibling_new)
 
@@ -413,8 +457,25 @@ def atomic_replace_data_provider(
             os.rename(target_dp, backup_dir)
             backed_up = True
         os.rename(sibling_new, target_dp)
+    except OSError as exc:
+        if exc.errno in (errno.EBUSY, errno.EXDEV) and not backed_up and target_dp.is_dir():
+            # Docker bind mountpoint cannot be renamed; back up by copy and sync in-place
+            logger.info("[sync] Detected bind-mounted data_provider (%s); syncing in-place", exc.strerror)
+            shutil.copytree(target_dp, backup_dir)
+            try:
+                _sync_directory_in_place(sibling_new, target_dp)
+            except Exception:
+                _sync_directory_in_place(backup_dir, target_dp)
+                raise
+            finally:
+                shutil.rmtree(sibling_new, ignore_errors=True)
+        else:
+            if sibling_new.exists():
+                shutil.rmtree(sibling_new, ignore_errors=True)
+            if backed_up and not target_dp.exists() and backup_dir.exists():
+                os.rename(backup_dir, target_dp)
+            raise
     except Exception:
-        # Roll back immediately if swap failed mid-flight
         if sibling_new.exists():
             shutil.rmtree(sibling_new, ignore_errors=True)
         if backed_up and not target_dp.exists() and backup_dir.exists():

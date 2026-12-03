@@ -1,0 +1,63 @@
+services:
+  dsa-sidecar:
+    image: dsa-data-sidecar:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dsa-sidecar
+    restart: unless-stopped
+    env_file:
+      - .env
+    command:
+      - uvicorn
+      - sidecar_api.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --workers
+      - "1"
+    ports:
+      - "127.0.0.1:18080:8000"
+    volumes:
+      - ./data_provider:/app/data_provider
+      - ./.upstream_commit:/app/.upstream_commit
+      - ./.backup:/app/.backup
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - dsa-internal
+
+  dsa-sync-daemon:
+    image: dsa-data-sidecar:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dsa-sync-daemon
+    restart: unless-stopped
+    depends_on:
+      dsa-sidecar:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      SYNC_RELOAD_URL: http://dsa-sidecar:8000/internal/reload
+    command:
+      - python
+      - scripts/upstream_sync_daemon.py
+    volumes:
+      - ./data_provider:/app/data_provider
+      - ./.upstream_commit:/app/.upstream_commit
+      - ./.backup:/app/.backup
+      - ./logs:/app/logs
+    networks:
+      - dsa-internal
+
+networks:
+  dsa-internal:
+    driver: bridge
