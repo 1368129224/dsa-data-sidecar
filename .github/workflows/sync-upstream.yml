@@ -1,0 +1,91 @@
+name: Sync Upstream Data Provider
+
+on:
+  schedule:
+    # UTC 19:30 == Asia/Shanghai 03:30 next day
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force sync and gate validation even if .upstream_commit is unchanged"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-upstream-data-provider
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sidecar repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run gated upstream sync
+        env:
+          UPSTREAM_REPO_URL: ${{ vars.UPSTREAM_REPO_URL || 'https://github.com/ZhuLinsen/daily_stock_analysis.git' }}
+          SYNC_ALERT_WEBHOOK: ${{ secrets.SYNC_ALERT_WEBHOOK }}
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ inputs.force }}" = "true" ]; then
+            EXTRA_ARGS="--force"
+          fi
+          python scripts/sync_upstream.py ${EXTRA_ARGS}
+
+      - name: Check if .upstream_commit changed
+        id: check_diff
+        run: |
+          if git diff --quiet -- .upstream_commit; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No .upstream_commit update detected."
+          else
+            NEW_SHA=$(tr -d '[:space:]' < .upstream_commit)
+            SHORT_SHA="${NEW_SHA:0:8}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "new_sha=${NEW_SHA}" >> "$GITHUB_OUTPUT"
+            echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+            echo "Detected upstream update to ${NEW_SHA}."
+          fi
+
+      - name: Create Pull Request
+        if: steps.check_diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/sync-upstream-${{ steps.check_diff.outputs.short_sha }}
+          delete-branch: true
+          commit-message: "chore(sync): update data_provider to upstream ${{ steps.check_diff.outputs.short_sha }}"
+          title: "chore(sync): sync upstream data_provider (${{ steps.check_diff.outputs.short_sha }})"
+          body: |
+            Automated gated synchronization from `ZhuLinsen/daily_stock_analysis` (`data_provider/`).
+
+            - **Upstream Commit**: `${{ steps.check_diff.outputs.new_sha }}`
+            - **AST Import Decoupling**: Rewrote upstream `src.*` imports to `sidecar_api.config` / `sidecar_api.utils`
+            - **Security Gates Passed**:
+              1. `py_compile` across all `data_provider/*.py`
+              2. Isolated `python -c "import data_provider"` smoke check
+              3. Contract regression tests (`tests/test_sidecar_contracts.py` when present)
+          add-paths: |
+            data_provider/
+            .upstream_commit
+          labels: |
+            automated-sync
+            data-provider

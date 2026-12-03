@@ -121,10 +121,16 @@ class SidecarConfig(BaseSettings):
         description="Upstream daily_stock_analysis Git repository URL",
     )
     sync_cron_hour: int = Field(
-        default=4,
+        default=3,
         ge=0,
         le=23,
-        description="Daily cron hour (0-23) for automated upstream data_provider sync",
+        description="Daily cron hour (0-23, Asia/Shanghai) for automated upstream sync",
+    )
+    sync_cron_minute: int = Field(
+        default=30,
+        ge=0,
+        le=59,
+        description="Daily cron minute (0-59, Asia/Shanghai) for automated upstream sync",
     )
     sync_alert_webhook: Optional[str] = Field(
         default=None,
