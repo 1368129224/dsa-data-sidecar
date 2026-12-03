@@ -11,3 +11,8 @@
 ## Verification Commands
 - Syntax check: `python3 -m py_compile data_provider/*.py sidecar_api/*.py`
 - Contract & sync tests: `pytest -q`
+## Rust Core Engine Rules (Cargo Workspace)
+7. **Zero Float Money/Price**: Inside `crates/*`, NEVER use `f32`/`f64` to store prices, NAV/IOPV, percentages, or capital flows. ALWAYS use `rust_decimal::Decimal` (with `serde-with-float` for JSON boundary parsing).
+8. **No Silent Defaulting in Rust**: NEVER use `#[serde(default)]` on numeric market fields to turn JSON `null` into `0`. Map nullable upstream fields to `Option<Decimal>` / `Option<u64>` and transition incomplete windows into `WindowMetric::Incomplete` or `WindowMetric::Unavailable`.
+9. **Unit Type Safety**: Represent stock/ETF volume exclusively via `Shares(pub u64)` newtype after verifying `volume_unit == "shares"`.
+10. **Rust Quality Gate**: Every Rust change MUST pass `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`.

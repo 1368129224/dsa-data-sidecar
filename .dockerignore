@@ -20,6 +20,7 @@ __pycache__
 !.env.example
 .backup
 logs
+target
 
 # Editor / OS clutter
 .vscode
@@ -27,3 +28,8 @@ logs
 .DS_Store
 *.swp
 *.swo
+
+target/
+crates/
+Cargo.toml
+Cargo.lock
