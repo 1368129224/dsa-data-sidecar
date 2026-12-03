@@ -234,10 +234,10 @@ fn domain_models_classify_sufficiency_metrics_and_quality_report() {
 
     let bar = ValidatedBar {
         date: NaiveDate::from_ymd_opt(2026, 12, 3).expect("valid date"),
-        open: dec("10.0"),
-        high: dec("10.5"),
-        low: dec("9.8"),
-        close: dec("10.2"),
+        open: Some(dec("10.0")),
+        high: Some(dec("10.5")),
+        low: Some(dec("9.8")),
+        close: Some(dec("10.2")),
         volume: Shares::new(50_000),
         amount: Some(AmountYuan::new(dec("510000"))),
         pct_chg: Some(Pct::new(dec("2.0"))),
@@ -245,6 +245,7 @@ fn domain_models_classify_sufficiency_metrics_and_quality_report() {
         corporate_action: CorporateActionFlag::None,
     };
     assert!(bar.is_active());
+    assert!(bar.ohlc().is_some());
     assert!(!bar.has_corporate_action_warning());
 
     let valid_metric: WindowMetric<Decimal> = WindowMetric::Valid(dec("10.25"));
@@ -278,6 +279,7 @@ fn domain_models_classify_sufficiency_metrics_and_quality_report() {
         active_bars: 25,
         suspended_bars: 0,
         missing_fields: vec!["amount".to_owned()],
+        corporate_action_flags: vec![],
         issues: vec![issue],
     };
     assert!(report.is_usable());

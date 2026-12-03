@@ -25,6 +25,20 @@ pub enum ValidationIssue {
     #[error("volume unit mismatch: expected '{expected}', got '{actual}'")]
     UnitMismatch { expected: String, actual: String },
 
+    /// Duplicate records encountered for the same trading date (latest retained).
+    #[error("duplicate bar record on {date}; kept latest entry")]
+    DuplicateDate { date: NaiveDate },
+
+    /// OHLC high/low exceeded open/close body within epsilon tolerance and was clamped.
+    #[error("OHLC envelope clamped within tolerance on {date}: raw H={raw_high}, L={raw_low} -> H={clamped_high}, L={clamped_low}")]
+    OhlcEnvelopeClamped {
+        date: NaiveDate,
+        raw_high: Decimal,
+        raw_low: Decimal,
+        clamped_high: Decimal,
+        clamped_low: Decimal,
+    },
+
     /// A price field (open/high/low/close/pre_close/price/iopv) is zero or negative.
     #[error("non-positive price for field '{field}' on {date:?}: {value}")]
     NonPositivePrice {
@@ -107,8 +121,9 @@ impl ValidationIssue {
     #[must_use]
     pub fn severity(&self) -> IssueSeverity {
         match self {
-            Self::SuspendedBar { .. } => IssueSeverity::Info,
-            Self::SuspectedUnadjustedGap { .. }
+            Self::SuspendedBar { .. } | Self::OhlcEnvelopeClamped { .. } => IssueSeverity::Info,
+            Self::DuplicateDate { .. }
+            | Self::SuspectedUnadjustedGap { .. }
             | Self::ImpliedPriceOutOfRange { .. }
             | Self::StaleQuote { .. } => IssueSeverity::Warning,
             Self::UnitMismatch { .. }

@@ -17,24 +17,31 @@ pub enum BarStatus {
     Suspended,
 }
 
-/// Corporate action / price-adjustment anomaly flag attached to a bar.
+/// Corporate action / price-adjustment anomaly flag attached to a bar or report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum CorporateActionFlag {
     /// No anomalous price discontinuity detected.
     None,
+    /// Theoretical vs reported `pct_chg` diverged by > 0.5%, indicating a likely ex-dividend / split event.
+    SuspectedExDividend { date: NaiveDate },
     /// Consecutive-session jump suggests an unadjusted split or dividend ex-date.
     SuspectedUnadjustedGap { jump_pct: Pct },
 }
 
 /// A validated daily OHLCV bar with strict unit safety and zero floats.
+///
+/// For [`BarStatus::Active`] bars, `open`, `high`, `low`, and `close` are guaranteed
+/// `Some(positive_decimal)` with valid OHLC envelope (`low <= open.min(close)` and
+/// `high >= open.max(close)`). For [`BarStatus::Suspended`] bars (`volume == 0`),
+/// missing upstream prices remain `None` (never defaulted to `0`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ValidatedBar {
     pub date: NaiveDate,
-    pub open: Decimal,
-    pub high: Decimal,
-    pub low: Decimal,
-    pub close: Decimal,
+    pub open: Option<Decimal>,
+    pub high: Option<Decimal>,
+    pub low: Option<Decimal>,
+    pub close: Option<Decimal>,
     pub volume: Shares,
     pub amount: Option<AmountYuan>,
     pub pct_chg: Option<Pct>,
@@ -49,13 +56,19 @@ impl ValidatedBar {
         matches!(self.status, BarStatus::Active)
     }
 
-    /// Return `true` when a suspected unadjusted corporate action gap was flagged.
+    /// Return `(open, high, low, close)` when all four OHLC prices are present.
+    #[must_use]
+    pub const fn ohlc(&self) -> Option<(Decimal, Decimal, Decimal, Decimal)> {
+        match (self.open, self.high, self.low, self.close) {
+            (Some(o), Some(h), Some(l), Some(c)) => Some((o, h, l, c)),
+            _ => None,
+        }
+    }
+
+    /// Return `true` when a suspected corporate action / ex-dividend anomaly was flagged.
     #[must_use]
     pub const fn has_corporate_action_warning(&self) -> bool {
-        matches!(
-            self.corporate_action,
-            CorporateActionFlag::SuspectedUnadjustedGap { .. }
-        )
+        !matches!(self.corporate_action, CorporateActionFlag::None)
     }
 }
 
@@ -165,6 +178,7 @@ pub struct DataQualityReport {
     pub active_bars: usize,
     pub suspended_bars: usize,
     pub missing_fields: Vec<String>,
+    pub corporate_action_flags: Vec<CorporateActionFlag>,
     pub issues: Vec<ValidationIssue>,
 }
 
