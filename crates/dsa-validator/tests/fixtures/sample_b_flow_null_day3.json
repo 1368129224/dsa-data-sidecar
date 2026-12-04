@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "source": "akshare",
+  "volume_unit": "shares",
+  "fetched_at": "2026-12-03T07:05:00Z",
+  "upstream_commit": "603c6efd8cca3cac45d2a52d2522779000ec1b10",
+  "missing_fields": [],
+  "data": {
+    "code": "600519",
+    "status": "partial",
+    "stock_flow": {},
+    "daily_flows": [
+      {
+        "date": "2026-11-27",
+        "main_net_inflow": 100000.0
+      },
+      {
+        "date": "2026-11-30",
+        "main_net_inflow": 200000.0
+      },
+      {
+        "date": "2026-12-01",
+        "main_net_inflow": null
+      },
+      {
+        "date": "2026-12-02",
+        "main_net_inflow": 150000.0
+      },
+      {
+        "date": "2026-12-03",
+        "main_net_inflow": 250000.0
+      }
+    ],
+    "sector_rankings": {
+      "top": [],
+      "bottom": []
+    },
+    "source_chain": [
+      {
+        "provider": "akshare",
+        "result": "partial"
+      }
+    ],
+    "errors": []
+  }
+}

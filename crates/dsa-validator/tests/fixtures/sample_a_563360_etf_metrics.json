@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "source": "akshare.fund_etf_spot_em+akshare.fund_etf_scale_sse",
+  "volume_unit": "shares",
+  "fetched_at": "2026-12-03T07:05:00Z",
+  "upstream_commit": "603c6efd8cca3cac45d2a52d2522779000ec1b10",
+  "missing_fields": [],
+  "data": {
+    "code": "563360",
+    "name": "中证A500ETF",
+    "price": 1.06,
+    "iopv": 1.059,
+    "premium_discount_rate": 0.0943,
+    "latest_shares": 14200000000.0,
+    "total_mv": 15052000000.0,
+    "circ_mv": 15052000000.0,
+    "volume": 79500000,
+    "amount": 84270000.0,
+    "recent_share_changes": [
+      {
+        "date": "2026-12-02",
+        "shares": 14000000000.0,
+        "share_change": null,
+        "share_change_pct": null
+      },
+      {
+        "date": "2026-12-03",
+        "shares": 14200000000.0,
+        "share_change": 200000000.0,
+        "share_change_pct": 1.4286
+      }
+    ],
+    "errors": []
+  }
+}

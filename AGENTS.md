@@ -16,3 +16,12 @@
 8. **No Silent Defaulting in Rust**: NEVER use `#[serde(default)]` on numeric market fields to turn JSON `null` into `0`. Map nullable upstream fields to `Option<Decimal>` / `Option<u64>` and transition incomplete windows into `WindowMetric::Incomplete` or `WindowMetric::Unavailable`.
 9. **Unit Type Safety**: Represent stock/ETF volume exclusively via `Shares(pub u64)` newtype after verifying `volume_unit == "shares"`.
 10. **Rust Quality Gate**: Every Rust change MUST pass `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`.
+
+## Rust Technical Analysis Engine Rules (crates/dsa-ta-engine)
+11. **Active Bars Only**: Always filter `ValidatedBar` slices to `BarStatus::Active` before computing MA, EMA, MACD, RSI, Bollinger Bands, ATR, or Donchian Channels so suspended zero-volume days never distort rolling windows.
+12. **Formula Parity with A-Share Software & Pandas**:
+    - EMA MUST use `alpha = 2 / (N + 1)` initialized at `EMA_0 = Close_0` (matching `pandas.Series.ewm(span=N, adjust=False).mean()`).
+    - MACD histogram MUST be `(DIF - DEA) * 2`.
+    - RSI MUST use Wilder smoothing `alpha = 1 / N` (matching A-share `SMA(X, N, 1)`).
+    - Bollinger Bands std dev MUST use sample standard deviation (`ddof = 1`, dividing by `N - 1`).
+13. **Deterministic Risk Vetoes**: Never emit `Buy` or `StrongBuy` when `bias_ma5 > 5.0%` (`ChaseRiskVeto`), and never fabricate scores for `WindowMetric::Incomplete` dimensions.

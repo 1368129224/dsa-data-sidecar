@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "source": "tencent",
+  "volume_unit": "shares",
+  "fetched_at": "2026-12-03T07:05:00Z",
+  "upstream_commit": "603c6efd8cca3cac45d2a52d2522779000ec1b10",
+  "missing_fields": [
+    "volume_ratio"
+  ],
+  "data": {
+    "code": "600519",
+    "name": "贵州茅台",
+    "market": "cn",
+    "currency": "CNY",
+    "price": 1525.0,
+    "change_pct": 0.45,
+    "change_amount": 6.8,
+    "open_price": 1519.0,
+    "high": 1530.0,
+    "low": 1515.0,
+    "pre_close": 1518.2,
+    "volume": 1800000,
+    "amount": 2745000000.0,
+    "volume_ratio": null,
+    "turnover_rate": 0.14,
+    "amplitude": 0.99,
+    "pe_ratio": 21.5,
+    "pb_ratio": 7.1,
+    "total_mv": 1915000000000.0,
+    "circ_mv": 1915000000000.0,
+    "provider_timestamp": "2026-12-03T07:00:00Z",
+    "quote_date": "2026-12-03",
+    "is_stale": false,
+    "stale_seconds": 4,
+    "fallback_from": null,
+    "data_quality": "partial"
+  }
+}

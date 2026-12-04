@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "source": "efinance",
+  "volume_unit": "lots",
+  "fetched_at": "2026-12-03T07:05:00Z",
+  "upstream_commit": "603c6efd8cca3cac45d2a52d2522779000ec1b10",
+  "missing_fields": [],
+  "data": {
+    "code": "600519",
+    "name": "贵州茅台",
+    "price": 1510.0,
+    "volume": 20000,
+    "amount": 3020000000.0
+  }
+}

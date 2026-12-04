@@ -1,0 +1,64 @@
+{
+  "ok": true,
+  "source": "AkshareFetcher",
+  "volume_unit": "shares",
+  "fetched_at": "2026-12-03T07:05:00Z",
+  "upstream_commit": "603c6efd8cca3cac45d2a52d2522779000ec1b10",
+  "missing_fields": [],
+  "data": {
+    "code": "600519",
+    "count": 5,
+    "bars": [
+      {
+        "date": "2026-11-27",
+        "open": 19.9,
+        "high": 20.1,
+        "low": 19.85,
+        "close": 20.0,
+        "volume": 500000,
+        "amount": 10000000.0,
+        "pct_chg": 0.5
+      },
+      {
+        "date": "2026-11-30",
+        "open": null,
+        "high": null,
+        "low": null,
+        "close": null,
+        "volume": 0,
+        "amount": null,
+        "pct_chg": null
+      },
+      {
+        "date": "2026-12-01",
+        "open": 19.98,
+        "high": 20.0,
+        "low": 19.95,
+        "close": 20.0002,
+        "volume": 480000,
+        "amount": 9600000.0,
+        "pct_chg": 0.0
+      },
+      {
+        "date": "2026-12-02",
+        "open": 18.95,
+        "high": 19.1,
+        "low": 18.9,
+        "close": 19.0002,
+        "volume": 620000,
+        "amount": 11780000.0,
+        "pct_chg": 0.2
+      },
+      {
+        "date": "2026-12-03",
+        "open": 19.0002,
+        "high": 19.25,
+        "low": 18.98,
+        "close": 19.1902,
+        "volume": 540000,
+        "amount": 10360000.0,
+        "pct_chg": 1.0
+      }
+    ]
+  }
+}

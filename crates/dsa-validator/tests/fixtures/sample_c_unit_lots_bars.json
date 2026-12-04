@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "source": "EfinanceFetcher",
+  "volume_unit": "lots",
+  "fetched_at": "2026-12-03T07:05:00Z",
+  "upstream_commit": "603c6efd8cca3cac45d2a52d2522779000ec1b10",
+  "missing_fields": [],
+  "data": {
+    "code": "600519",
+    "count": 1,
+    "bars": [
+      {
+        "date": "2026-12-03",
+        "open": 1500.0,
+        "high": 1520.0,
+        "low": 1495.0,
+        "close": 1510.0,
+        "volume": 20000,
+        "amount": 3020000000.0,
+        "pct_chg": 0.67
+      }
+    ]
+  }
+}
