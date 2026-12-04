@@ -25,3 +25,8 @@
     - RSI MUST use Wilder smoothing `alpha = 1 / N` (matching A-share `SMA(X, N, 1)`).
     - Bollinger Bands std dev MUST use sample standard deviation (`ddof = 1`, dividing by `N - 1`).
 13. **Deterministic Risk Vetoes**: Never emit `Buy` or `StrongBuy` when `bias_ma5 > 5.0%` (`ChaseRiskVeto`), and never fabricate scores for `WindowMetric::Incomplete` dimensions.
+
+## Full-Stack Hub & Orchestration Rules (`dsa-engine-hub`)
+15. **Incremental Cache & Self-Healing**: Store only `ValidatedBar` records in SQLite (WAL mode). On routine runs, fetch `incremental_days` (default 5) with overlap; if `dsa-validator` emits `CorporateActionFlag::SuspectedExDividend` OR cached previous close diverges from newly fetched QFQ close by `> 0.01%`, automatically purge that symbol's bar cache and refetch `full_history_days` (250 days).
+16. **LLM Read-Only Narration**: When invoking OpenAI-compatible LLM APIs, pass the serialized `ActionableContextPack` JSON as the single source of truth. If `LLM_API_KEY` is unset or the LLM API times out, gracefully fall back to deterministic Markdown template rendering so daily reports NEVER fail.
+17. **MCP Protocol Purity**: In `dsa-hub mcp` mode, stdout MUST carry ONLY valid newline-delimited JSON-RPC 2.0 messages; route ALL `tracing` logs strictly to `stderr` or log files.

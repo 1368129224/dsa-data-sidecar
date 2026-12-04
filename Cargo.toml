@@ -1,6 +1,10 @@
 [workspace]
 resolver = "2"
-members = ["crates/dsa-validator", "crates/dsa-ta-engine"]
+members = [
+    "crates/dsa-validator",
+    "crates/dsa-ta-engine",
+    "crates/dsa-engine-hub",
+]
 
 [workspace.package]
 version = "0.1.0"

@@ -1,0 +1,35 @@
+[package]
+name = "dsa-engine-hub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Full-stack Rust orchestration hub: Sidecar HTTP client, SQLite WAL cache, scheduler, narrator, and MCP server"
+
+[dependencies]
+dsa-validator = { path = "../dsa-validator" }
+dsa-ta-engine = { path = "../dsa-ta-engine" }
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+clap = { version = "4", features = ["derive"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio-cron-scheduler = "0.13"
+chrono-tz = "0.10"
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+wiremock = "0.6"
+tempfile = "3"
+
+# Staged hub dependencies (rusqlite, clap, tracing-subscriber, tokio-cron-scheduler, chrono-tz)
+# are wired into the manifest in Step D1 and consumed by subsequent hub modules.
+[lints.cargo]
+unused_dependencies = "allow"

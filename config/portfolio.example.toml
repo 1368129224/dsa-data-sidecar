@@ -1,0 +1,71 @@
+# =====================================================================
+# dsa-engine-hub Portfolio & Risk Configuration Example
+# Copy to `config/portfolio.toml` and customize holdings & thresholds.
+# =====================================================================
+
+[engine]
+db_path = "./data/dsa_hub.db"
+report_dir = "./reports"
+incremental_days = 5
+full_history_days = 250
+connect_timeout_secs = 5
+request_timeout_secs = 15
+max_retries = 2
+
+[allocation]
+# 80/20 Core-Satellite target allocation (must sum to 100)
+core_target_pct = 80
+satellite_target_pct = 20
+max_single_satellite_pct = 10
+
+[risk.core_etf]
+chase_bias_ma5_limit_pct = 5.0
+box_breakdown_stop_pct = 8.0
+etf_high_premium_veto_pct = 0.8
+undervalued_pe_percentile_pct = 30.0
+drawdown_batches_pct = [4, 8, 12]
+
+[risk.satellite_swing]
+chase_bias_ma5_limit_pct = 5.0
+box_breakdown_stop_pct = 5.0
+etf_high_premium_veto_pct = 0.8
+undervalued_pe_percentile_pct = 30.0
+drawdown_batches_pct = [8, 14, 20]
+
+# --- Holdings (Core ETFs = 80%, Satellite Swings = 20%) ---
+
+[[holdings]]
+code = "563360"
+name = "中证A500ETF"
+role = "core_etf"
+benchmark_index = "000300"
+target_weight_pct = 50
+shares = 10000
+avg_cost = 1.02
+
+[[holdings]]
+code = "510300"
+name = "沪深300ETF"
+role = "core_etf"
+benchmark_index = "000300"
+target_weight_pct = 30
+shares = 5000
+avg_cost = 4.05
+
+[[holdings]]
+code = "159915"
+name = "创业板ETF"
+role = "satellite_swing"
+benchmark_index = "399006"
+target_weight_pct = 10
+shares = 3000
+avg_cost = 2.15
+
+[[holdings]]
+code = "600519"
+name = "贵州茅台"
+role = "satellite_swing"
+target_weight_pct = 10
+shares = 100
+avg_cost = 1520.0
+chase_bias_ma5_limit_pct = 4.5
